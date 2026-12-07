@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #09080e;
+      --accent-1: #ff6b8b;
+      --accent-2: #ffb085;
+      --text-main: #faf7fc;
+      --text-muted: rgba(250, 247, 252, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 32px 28px;
+    }
+
+    /* Cahaya latar lembut */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+
+    .glow-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--accent-1);
+      top: 10%;
+      left: 10%;
+    }
+
+    .glow-2 {
+      width: 380px;
+      height: 380px;
+      background: #5f4bb6;
+      bottom: 8%;
+      right: 8%;
+      animation-delay: -6s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -35px) scale(1.12); }
+    }
+
+    /* Area Teks */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 620px;
+      text-align: center;
+      display: grid;
+      place-items: center;
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .stage.fade-out {
+      opacity: 0;
+      transform: translateY(-20px);
+      pointer-events: none;
+    }
+
+    .slide {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(26px);
+      filter: blur(8px);
+      pointer-events: none;
+      will-change: opacity, transform, filter;
+      transition:
+        opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+      transition:
+        opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+        transform 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+        filter 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateY(-26px);
+      filter: blur(8px);
+    }
+
+    h1, h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 6vw, 3.3rem);
+      font-weight: 600;
+      line-height: 1.18;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #ffffff 35%, #ffd6e0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      font-size: clamp(1rem, 2.6vw, 1.15rem);
+      line-height: 1.85;
+      font-weight: 300;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .highlight {
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* Penghitung Waktu Real-Time Tanpa Card */
+    .live-counter {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(18px, 5vw, 36px);
+      margin: 26px 0 28px;
+    }
+
+    .time-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .time-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 7vw, 3.4rem);
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .time-label {
+      margin-top: 8px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(250, 247, 252, 0.5);
+    }
+
+    .since-date {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 10px;
+      opacity: 0.85;
+    }
+
+    /* Petunjuk sentuh halus di layar pertama */
+    .tap-hint {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.38);
+      pointer-events: none;
+      z-index: 4;
+      animation: pulseHint 2.8s ease-in-out infinite;
+      transition: opacity 0.9s ease;
+    }
+
+    .tap-hint.hidden {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Efek riak lembut saat layar disentuh */
+    .touch-ripple {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 176, 133, 0.35) 0%, transparent 70%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 1;
+      animation: rippleOut 1.1s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      to {
+        transform: translate(-50%, -50%) scale(7);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================
+       STAGE FOTO BERTERBANGAN (MULTI-LAYER)
+       ========================================= */
+    .photo-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+      overflow: hidden;
+    }
+
+    .photo-stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .photo-backdrop-title {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .photo-backdrop-title h2 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      opacity: 0.28;
+      margin-bottom: 8px;
+    }
+
+    .photo-backdrop-title span {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.22);
+    }
+
+    .photo-field {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .floating-photo {
+      position: absolute;
+      bottom: -260px;
+      width: var(--size, 155px);
+      aspect-ratio: 3 / 4;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      will-change: transform, opacity;
+      animation: floatMemory var(--dur, 22s) linear var(--delay, 0s) infinite;
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    /* Variasi 3 lapisan kedalaman agar banyak foto terlihat penuh & alami */
+    .floating-photo.layer-back {
+      z-index: 1;
+      filter: brightness(0.78);
+    }
+
+    .floating-photo.layer-mid {
+      z-index: 2;
+    }
+
+    .floating-photo.layer-front {
+      z-index: 3;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.68);
+    }
+
+    .floating-photo:hover {
+      animation-play-state: paused;
+      border-color: rgba(255, 176, 133, 0.65);
+      box-shadow: 0 24px 60px rgba(255, 107, 139, 0.35);
+      filter: brightness(1.05);
+      z-index: 15;
+    }
+
+    .floating-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes floatMemory {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot-start, -4deg)) scale(0.95);
+        opacity: 0;
+      }
+      10% {
+        opacity: var(--max-op, 0.92);
+      }
+      50% {
+        transform: translate3d(var(--sway, 18px), -65vh, 0) rotate(var(--rot-mid, 3deg)) scale(1);
+      }
+      90% {
+        opacity: var(--max-op, 0.92);
+      }
+      100% {
+        transform: translate3d(calc(var(--sway, 18px) * -0.6), -138vh, 0) rotate(var(--rot-end, -3deg)) scale(0.96);
+        opacity: 0;
+      }
+    }
+
+    /* Tampilan perbesar foto saat disentuh */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(9, 8, 14, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .photo-lightbox img {
+      max-width: min(88vw, 440px);
+      max-height: 68dvh;
+      border-radius: 20px;
+      object-fit: contain;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transform: scale(0.94);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-lightbox.open img {
+      transform: scale(1);
+    }
+
+    .lightbox-caption {
+      margin-top: 20px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 4vw, 1.7rem);
+      color: var(--text-main);
+      text-align: center;
+      max-width: 460px;
+      line-height: 1.4;
+    }
+
+    .restart-text {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.38);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      transition: color 0.3s ease;
+    }
+
+    .restart-text:hover {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <main class="stage" id="textStage">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <h1>Semua berawal dari pertemuan sederhana.</h1>
+    </section>
+
+    <section class="slide">
+      <p>
+        Aku masih ingat jelas pertemuan kita yang terasa seperti kebetulan itu. Awalnya, aku cuma iseng main Roblox lagi setelah sekian lama vakum. Tapi dari sekian banyak kemungkinan dan orang yang bisa aku temui di sana, semesta malah mempertemukan aku dengan kamu.
+      </p>
+    </section>
+
+    <section class="slide">
+      <p>
+        Sekitar bulan Juli 2025, di map "Are You Lonely?", aku masih ingat jelas melihat kamu yang awalnya kelihatan seperti lagi mencari "mangsa" di sana. Namun sayangnya... justru kamu yang akhirnya jadi mangsaku~
+      </p>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <h2>Dari asing, pelan-pelan jadi rumah.</h2>
+    </section>
+
+    <section class="slide">
+      <p>
+        Dari cara kamu bercerita sampai cara chattingmu yang lucu, semuanya langsung terasa begitu hangat dan akrab. Sejak pertemuan itu, kita jadi semakin sering bertukar pesan dan menghabiskan waktu untuk main bareng.
+      </p>
+    </section>
+
+    <section class="slide">
+      <p>
+        Hari-hari biasa perlahan berubah menjadi cerita yang selalu kutunggu. Jujur, waktu itu aku sempat bingung dengan perasaanku sendiri, karena masih ada bayang orang lain yang belum sepenuhnya hilang dari hatiku.
+      </p>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <h2>Penyesalanku.</h2>
+    </section>
+
+    <section class="slide">
+      <p>
+        Sekitar bulan Agustus mantanku kembali. Aku sangat bimbang mengambil keputusan saat itu: haruskah aku meladeni dua perempuan, atau memilih salah satunya? Ditambah lagi keadaan mentalku saat itu sangat tidak stabil, serta nasihat orang tua yang tidak memperbolehkanku untuk terus berhubungan denganmu.
+      </p>
+    </section>
+
+    <section class="slide">
+      <p>
+        Di titik itu, aku membuat keputusan paling bodoh dengan langsung memblokirmu, bahkan tanpa sempat mengucapkan satu kata perpisahan pun. Itu adalah penyesalan terbesarku—memutus begitu saja sesuatu yang sebenarnya begitu tulus dan berarti, hanya demi kembali pada seseorang yang justru menjadi sumber luka, trauma, dan goyahnya mentalku selama ini.
+      </p>
+    </section>
+
+    <section class="slide">
+      <p>
+        Namun setelah kembali bersamanya, aku justru tidak pernah lagi menemukan rasa tenang dan kehangatan yang dulu selalu kurasakan darimu. Di situlah aku benar-benar sadar siapa yang selama ini tulus menerimaku. Dengan segala rasa malu dan penyesalan, aku memberanikan diri untuk mencoba menggapaimu kembali.
+      </p>
+    </section>
+
+    <section class="slide">
+      <p>
+        Dan luar biasanya, kamu masih mau membuka pintu untukku. Tanpa ragu sedikit pun, tepat di tanggal 12 September 2025, aku segera mengikatmu dengan janji yang paling tulus—bukan sekadar untuk menebus rasa bersalah dan penyesalanku di masa lalu, melainkan karena aku benar-benar yakin bahwa kamu adalah satu-satunya orang yang ingin kujaga selamanya.
+      </p>
+    </section>
+
+    <!-- Slide 4: Live Counter Sejak Berpacaran -->
+    <section class="slide">
+      <span class="since-date">Sejak 12 September 2025</span>
+      <h2>Semenjak kita berpacaran</h2>
+
+      <div class="live-counter">
+        <div class="time-unit">
+          <span class="time-value" id="days">0</span>
+          <span class="time-label">Hari</span>
+        </div>
+        <div class="time-unit">
+          <span class="time-value" id="hours">00</span>
+          <span class="time-label">Jam</span>
+        </div>
+        <div class="time-unit">
+          <span class="time-value" id="minutes">00</span>
+          <span class="time-label">Menit</span>
+        </div>
+        <div class="time-unit">
+          <span class="time-value" id="seconds">00</span>
+          <span class="time-label">Detik</span>
+        </div>
+      </div>
+
+      <p>
+        Banyak kisah yang sudah kita lewati—mulai dari tawa receh di tengah malam, obrolan panjang tanpa arah, hingga hal-hal kecil yang selalu berhasil membuat hariku terasa lebih ringan.
+      </p>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <p>
+        Kita memang tidak selalu berjalan mulus. Ada kalanya kita saling diam, salah paham, atau sama-sama lelah. Tapi di setiap detik yang terus bertambah itu, aku selalu bersyukur karena pada akhirnya kita selalu memilih untuk saling mengerti dan tetap tinggal.
+      </p>
+    </section>
+
+    <!-- Slide 6: Penutup Teks -->
+    <section class="slide">
+      <h2>Ini baru halaman pertama kita.</h2>
+      <p>
+        Masih banyak tempat yang belum kita kunjungi, mimpi yang belum kita wujudkan, dan cerita yang belum kita tulis bersama. Terima kasih sudah menjadi rumah paling tenang untukku.
+      </p>
+    </section>
+  </main>
+
+  <!-- Stage Foto Berterbangan (Muncul Setelah Slide Terakhir) -->
+  <section class="photo-stage" id="photoStage">
+    <div class="photo-backdrop-title">
+      <h2>Potongan kenangan kita.</h2>
+      <span>Sentuh foto untuk melihat lebih dekat</span>
+    </div>
+
+    <div class="photo-field" id="photoField"></div>
+
+    <span class="restart-text" id="restartBtn">Ulangi cerita</span>
+  </section>
+
+  <!-- Lightbox saat foto disentuh -->
+  <div class="photo-lightbox" id="photoLightbox">
+    <img id="lightboxImg" src="" alt="Kenangan Kita" />
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <span class="tap-hint" id="tapHint">Sentuh layar untuk lanjut</span>
+
+  <script>
+    /* =====================================================================
+       1. DAFTAR FOTO DARI FOLDER ASSETS
+       ===================================================================== */
+    const memories = [
+      { src: "assets/525452680_90996930447931_1793370247152.png", caption: "Pertemuan pertama kita di Roblox." },
+      { src: "assets/525452680_90996930447931_1793370367454.png", caption: "Momen main bareng yang selalu kutunggu." },
+      { src: "assets/525452680_90996930447931_1793370376087.png", caption: "Mabar setelah marahan" },
+      { src: "assets/525452680_90996930447931_1793370408702.png", caption: "Salah satu tawa favoritku bersamamu." },
+      { src: "assets/525452680_90996930447931_1793370417999.png", caption: "Obrolan tengah malam yang tak pernah habis." },
+      { src: "assets/525452680_90996930447931_1793370637291.png", caption: "Hari biasa yang terasa spesial karena kamu." },
+      { src: "assets/525452680_90996930447931_1793370662938.png", caption: "Potongan kecil kebahagiaan kita." },
+      { src: "assets/525452680_90996930447931_1793370667376.png", caption: "Selalu nyaman setiap kali bersamamu." },
+      { src: "assets/525452680_90996930447931_1793370741837.png", caption: "Momen random yang selalu bikin senyum." },
+      { src: "assets/525452680_90996930447931_1793370746151.png", caption: "Terima kasih sudah selalu sabar dan tinggal." },
+      { src: "assets/525452680_90996930447931_1793370748503.png", caption: "Setiap detik bersamamu selalu berarti." },
+      { src: "assets/WhatsApp Image 2026-12-06 at 23.14.18 (1).jpeg", caption: "Rumah paling tenang yang pernah kutemukan." },
+      { src: "assets/WhatsApp Image 2026-12-06 at 23.14.18 (2).jpeg", caption: "Cerita sederhana yang ingin terus kuulangi." },
+      { src: "assets/WhatsApp Image 2026-12-06 at 23.14.18 (3).jpeg", caption: "Kamu, dengan segala hal manis di dalamnya." },
+      { src: "assets/WhatsApp Image 2026-12-06 at 23.14.18.jpeg", caption: "Langkah kecil yang kita lewati berdua." },
+      { src: "assets/WhatsApp Image 2026-12-06 at 23.15.57.jpeg", caption: "Salah satu hari yang tak ingin kulupakan." },
+      { src: "assets/WhatsApp Image 2026-12-06 at 23.16.16.jpeg", caption: "Tawa kecilmu yang selalu berhasil menenangkan." }
+    ];
+
+    /* =====================================================================
+       2. LOGIKA SLIDE CERITA & GALERI BERTERBANGAN MULTI-LAYER
+       ===================================================================== */
+    const slides = document.querySelectorAll('.slide');
+    const textStage = document.getElementById('textStage');
+    const photoStage = document.getElementById('photoStage');
+    const photoField = document.getElementById('photoField');
+    const photoLightbox = document.getElementById('photoLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const restartBtn = document.getElementById('restartBtn');
+    const tapHint = document.getElementById('tapHint');
+
+    let currentIndex = 0;
+    let isAnimating = false;
+    let inPhotoStage = false;
+
+    // Penghitung waktu nyata sejak 12 September 2025
+    const startDate = new Date(2025, 8, 12, 0, 0, 0);
+
+    function updateRelationshipTimer() {
+      const now = new Date();
+      const diff = now - startDate;
+      if (diff < 0) return;
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateRelationshipTimer();
+    setInterval(updateRelationshipTimer, 1000);
+
+    // Membuat puluhan foto berterbangan dalam 3 lapisan kedalaman
+    function renderFloatingPhotos() {
+      photoField.innerHTML = '';
+      const total = memories.length;
+      const isMobile = window.innerWidth < 600;
+
+      // Pola posisi horizontal agar tersebar merata dari kiri ke kanan
+      const lanes = [4, 22, 42, 62, 78, 12, 34, 54, 72, 16, 48, 68];
+
+      memories.forEach((item, idx) => {
+        const card = document.createElement('div');
+        const layerType = idx % 3; // 0: belakang, 1: tengah, 2: depan
+
+        card.className = 'floating-photo ' + (
+          layerType === 0 ? 'layer-back' :
+          layerType === 1 ? 'layer-mid' : 'layer-front'
+        );
+
+        // Ukuran, kecepatan, dan transparansi sesuai lapisan kedalaman
+        let sizePx, duration, maxOpacity;
+        if (layerType === 0) {
+          sizePx = isMobile ? 92 : 125;
+          duration = 26 + (idx % 4) * 2;
+          maxOpacity = 0.62;
+        } else if (layerType === 1) {
+          sizePx = isMobile ? 118 : 160;
+          duration = 20 + (idx % 4) * 2;
+          maxOpacity = 0.86;
+        } else {
+          sizePx = isMobile ? 142 : 192;
+          duration = 16 + (idx % 3) * 2;
+          maxOpacity = 0.96;
+        }
+
+        const leftPercent = lanes[idx % lanes.length] + ((idx * 3) % 7) - 3;
+        const clampedLeft = Math.max(2, Math.min(isMobile ? 64 : 80, leftPercent));
+
+        // Sebar waktu mulai agar layar langsung penuh begitu dibuka dan terus mengalir
+        const delay = -((idx / total) * duration);
+        const sway = (idx % 2 === 0 ? 1 : -1) * (12 + (idx % 4) * 5);
+        const rotStart = (idx % 2 === 0 ? -6 : 5) + 'deg';
+        const rotMid = (idx % 2 === 0 ? 4 : -5) + 'deg';
+        const rotEnd = (idx % 2 === 0 ? -4 : 6) + 'deg';
+
+        card.style.left = `${clampedLeft}%`;
+        card.style.setProperty('--size', `${sizePx}px`);
+        card.style.setProperty('--dur', `${duration}s`);
+        card.style.setProperty('--delay', `${delay}s`);
+        card.style.setProperty('--max-op', maxOpacity);
+        card.style.setProperty('--sway', `${sway}px`);
+        card.style.setProperty('--rot-start', rotStart);
+        card.style.setProperty('--rot-mid', rotMid);
+        card.style.setProperty('--rot-end', rotEnd);
+
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption || `Kenangan ${idx + 1}`;
+
+        // Placeholder otomatis jika file foto belum diisi
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = `data:image/svg+xml;utf8,${encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400">
+              <defs>
+                <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#241a33"/>
+                  <stop offset="100%" stop-color="#120f1c"/>
+                </linearGradient>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#g)"/>
+              <text x="50%" y="50%" fill="#ffb085" font-family="sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle">Foto ${idx + 1}</text>
+            </svg>`
+          )}`;
+        };
+
+        card.appendChild(img);
+
+        // Sentuh foto untuk melihat lebih besar
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          lightboxImg.src = img.src;
+          lightboxCaption.textContent = item.caption || '';
+          photoLightbox.classList.add('open');
+        });
+
+        photoField.appendChild(card);
+      });
+    }
+
+    renderFloatingPhotos();
+
+    // Tutup tampilan perbesar foto saat disentuh
+    photoLightbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      photoLightbox.classList.remove('open');
+    });
+
+    // Efek riak sentuhan
+    function createRipple(x, y) {
+      const ripple = document.createElement('span');
+      ripple.className = 'touch-ripple';
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 1100);
+    }
+
+    // Navigasi antar slide
+    function nextSlide(x, y) {
+      if (isAnimating || inPhotoStage) return;
+      isAnimating = true;
+
+      if (x !== undefined && y !== undefined) {
+        createRipple(x, y);
+      }
+
+      if (!tapHint.classList.contains('hidden')) {
+        tapHint.classList.add('hidden');
+      }
+
+      // Jika sudah di slide terakhir, masuk ke animasi foto berterbangan
+      if (currentIndex === slides.length - 1) {
+        inPhotoStage = true;
+        textStage.classList.add('fade-out');
+        photoStage.classList.add('active');
+        setTimeout(() => {
+          isAnimating = false;
+        }, 1200);
+        return;
+      }
+
+      const currentSlide = slides[currentIndex];
+      const nextIndex = currentIndex + 1;
+      const upcomingSlide = slides[nextIndex];
+
+      slides.forEach(s => s.classList.remove('exit'));
+      currentSlide.classList.remove('active');
+      currentSlide.classList.add('exit');
+
+      upcomingSlide.classList.add('active');
+      currentIndex = nextIndex;
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 1200);
+    }
+
+    // Ulangi cerita dari awal
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      photoStage.classList.remove('active');
+      textStage.classList.remove('fade-out');
+
+      slides.forEach(s => s.classList.remove('active', 'exit'));
+      currentIndex = 0;
+      slides[0].classList.add('active');
+      inPhotoStage = false;
+    });
+
+    document.body.addEventListener('click', (e) => {
+      nextSlide(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide(window.innerWidth / 2, window.innerHeight / 2);
+      } else if (e.key === 'Escape') {
+        photoLightbox.classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>
