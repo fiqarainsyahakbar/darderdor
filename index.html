@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='heartGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff6b8b'/%3E%3Cstop offset='55%25' stop-color='%23ff8fa3'/%3E%3Cstop offset='100%25' stop-color='%23ffd98e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23heartGrad)' d='M32 56.5C30.8 56.5 29.7 56.1 28.8 55.3C14.6 43.2 6 35.1 6 23.8C6 15.1 12.8 8.5 21.3 8.5C26.2 8.5 30.7 10.8 32 14.3C33.3 10.8 37.8 8.5 42.7 8.5C51.2 8.5 58 15.1 58 23.8C58 35.1 49.4 43.2 35.2 55.3C34.3 56.1 33.2 56.5 32 56.5Z'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #09080e;
@@ -16,6 +16,9 @@
       --accent-gold: #ffd98e;
       --text-main: #faf7fc;
       --text-muted: rgba(250, 247, 252, 0.76);
+      --error-bg: rgba(255, 77, 109, 0.12);
+      --error-border: rgba(255, 92, 122, 0.72);
+      --error-text: #ff9eb0;
     }
 
     * {
@@ -33,7 +36,6 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       overflow: hidden;
       user-select: none;
-      cursor: pointer;
     }
 
     body {
@@ -46,6 +48,10 @@
         max(20px, env(safe-area-inset-right))
         max(36px, env(safe-area-inset-bottom))
         max(20px, env(safe-area-inset-left));
+    }
+
+    body.unlocked {
+      cursor: pointer;
     }
 
     /* Cahaya latar lembut */
@@ -128,7 +134,355 @@
       }
     }
 
-    /* Area Teks (Slide 1 - 7) */
+    /* =========================================
+       GERBANG AUTENTIKASI (LOGIN & KUIS 5 SOAL)
+       ========================================= */
+    .auth-gateway {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(28px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(36px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      cursor: default;
+      opacity: 1;
+      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .auth-gateway.hidden-gate {
+      opacity: 0;
+      transform: scale(0.98) translateY(-16px);
+      pointer-events: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+      padding: clamp(24px, 5vw, 34px) clamp(20px, 5vw, 30px);
+      border-radius: 24px;
+      background: rgba(19, 16, 32, 0.68);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border: 1px solid rgba(255, 217, 142, 0.22);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.62),
+        0 0 38px rgba(255, 107, 139, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .auth-card.quiz-card {
+      max-width: 560px;
+    }
+
+    .auth-card.is-hidden {
+      display: none;
+    }
+
+    .auth-badge {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      opacity: 0.92;
+    }
+
+    .auth-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.85rem, 5.5vw, 2.55rem);
+      font-weight: 600;
+      line-height: 1.16;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 28%, #ffe3b8 66%, #ffd6e0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-desc {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      max-width: 100%;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: rgba(250, 247, 252, 0.84);
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input,
+    .auth-textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 8, 16, 0.62);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .auth-input.has-toggle {
+      padding-right: 44px;
+    }
+
+    .auth-input::placeholder,
+    .auth-textarea::placeholder {
+      color: rgba(250, 247, 252, 0.36);
+      font-size: 0.85rem;
+    }
+
+    .auth-input:focus,
+    .auth-textarea:focus {
+      border-color: rgba(255, 217, 142, 0.65);
+      background: rgba(14, 12, 24, 0.82);
+      box-shadow: 0 0 0 3px rgba(255, 217, 142, 0.12);
+    }
+
+    input[type="date"].auth-input {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .auth-textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: rgba(250, 247, 252, 0.52);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .toggle-pass-btn:hover {
+      color: var(--accent-gold);
+    }
+
+    .auth-alert-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .auth-alert-banner.visible {
+      display: block;
+      animation: shakeSoft 0.42s ease;
+    }
+
+    @keyframes shakeSoft {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 217, 142, 0.55);
+      background: linear-gradient(135deg, rgba(255, 107, 139, 0.34), rgba(255, 217, 142, 0.24));
+      color: #fff9ef;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(255, 107, 139, 0.22);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    .auth-submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 14px 32px rgba(255, 107, 139, 0.32);
+    }
+
+    .auth-submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Spinner loading */
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #fff8ec;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .auth-submit-btn.loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Item Pertanyaan Kuis */
+    .question-box {
+      padding: 16px 16px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 14px;
+      text-align: left;
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .question-box.has-error {
+      border-color: var(--error-border);
+      background: rgba(255, 77, 109, 0.07);
+      box-shadow: 0 0 0 2px rgba(255, 77, 109, 0.14);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .question-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 217, 142, 0.14);
+      border: 1px solid rgba(255, 217, 142, 0.35);
+      color: var(--accent-gold);
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .question-box.has-error .question-num {
+      background: rgba(255, 77, 109, 0.2);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .question-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(9, 8, 16, 0.5);
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: rgba(250, 247, 252, 0.85);
+      transition: border-color 0.22s ease, background 0.22s ease, transform 0.2s ease;
+    }
+
+    .option-card:hover {
+      border-color: rgba(255, 217, 142, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .option-card input[type="radio"] {
+      accent-color: var(--accent-1);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .option-card:has(input[type="radio"]:checked) {
+      border-color: rgba(255, 217, 142, 0.72);
+      background: linear-gradient(135deg, rgba(255, 107, 139, 0.18), rgba(255, 217, 142, 0.12));
+      color: #ffffff;
+    }
+
+    .question-error-msg {
+      display: none;
+      margin-top: 9px;
+      font-size: 0.78rem;
+      color: var(--error-text);
+      line-height: 1.4;
+    }
+
+    .question-box.has-error .question-error-msg {
+      display: block;
+    }
+
+    /* =========================================
+       AREA TEKS SLIDESHOW (SLIDE 1 - 7)
+       ========================================= */
     .stage {
       position: relative;
       z-index: 2;
@@ -139,6 +493,12 @@
       display: grid;
       place-items: center;
       transition: opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1), transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.locked-hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
     }
 
     .stage.fade-out {
@@ -821,6 +1181,10 @@
         padding: 12px 14px;
         border-radius: 16px;
       }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-height: 620px) {
@@ -883,7 +1247,180 @@
   <div class="ambient-glow glow-3"></div>
   <div class="sparkle-layer" id="sparkleLayer"></div>
 
-  <main class="stage" id="textStage">
+  <!-- =====================================================================
+       GERBANG AUTENTIKASI (TAHAP 1: LOGIN & TAHAP 2: VERIFIKASI 5 PERTANYAAN)
+       ===================================================================== -->
+  <div class="auth-gateway" id="authGateway">
+    <!-- Card Tahap 1: Login -->
+    <div class="auth-card" id="loginCard">
+      <span class="auth-badge">Akses Terbatas</span>
+      <h2 class="auth-title">Selamat Datang, Sayang</h2>
+      <p class="auth-desc">
+        Masukkan identitas spesial kita terlebih dahulu sebelum membuka halaman ini.
+      </p>
+
+      <div class="auth-alert-banner" id="loginErrorBanner"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="loginUsername"
+              class="auth-input"
+              placeholder="nama lengkap pasangan kamu"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              class="auth-input has-toggle"
+              placeholder="hal paling penting dalam hidup pasangan mu"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+            <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Tampilkan atau sembunyikan password">
+              <svg id="eyeShowIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eyeHideIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn">
+          <span>Lanjut ke Verifikasi</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Card Tahap 2: Verifikasi 5 Pertanyaan -->
+    <div class="auth-card quiz-card is-hidden" id="quizCard">
+      <span class="auth-badge">Tahap Verifikasi</span>
+      <h2 class="auth-title">Jawab 5 Pertanyaan Ini</h2>
+      <p class="auth-desc">
+        Pastikan semua jawaban tentang kita tepat dan jujur sebelum masuk ke halaman utama.
+      </p>
+
+      <div class="auth-alert-banner" id="quizSummaryBanner"></div>
+
+      <form id="quizForm" novalidate>
+        <!-- Pertanyaan 1 -->
+        <div class="question-box" id="qBox1">
+          <div class="question-header">
+            <span class="question-num">1</span>
+            <label class="question-text" for="q1Date">Kapan kita jadian?</label>
+          </div>
+          <input type="date" id="q1Date" class="auth-input" />
+          <div class="question-error-msg" id="qErr1">Tanggal jadian belum tepat, coba cek lagi tanggal, bulan, dan tahunnya.</div>
+        </div>
+
+        <!-- Pertanyaan 2 -->
+        <div class="question-box" id="qBox2">
+          <div class="question-header">
+            <span class="question-num">2</span>
+            <span class="question-text">Di mana kita bertemu?</span>
+          </div>
+          <div class="options-grid">
+            <label class="option-card">
+              <input type="radio" name="q2" value="Roblox" />
+              <span>Roblox</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="q2" value="PUBG" />
+              <span>PUBG</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="q2" value="Telegram" />
+              <span>Telegram</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="q2" value="Mobile Legends" />
+              <span>Mobile Legends</span>
+            </label>
+          </div>
+          <div class="question-error-msg" id="qErr2">Pilihan tempat pertama kali kita bertemu masih salah.</div>
+        </div>
+
+        <!-- Pertanyaan 3 -->
+        <div class="question-box" id="qBox3">
+          <div class="question-header">
+            <span class="question-num">3</span>
+            <span class="question-text">Saat pertama bertemu, siapa yang pertama kali menghampiri?</span>
+          </div>
+          <div class="options-grid">
+            <label class="option-card">
+              <input type="radio" name="q3" value="Dea" />
+              <span>Dea</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="q3" value="Fiqar" />
+              <span>Fiqar</span>
+            </label>
+          </div>
+          <div class="question-error-msg" id="qErr3">Jawaban belum tepat, coba ingat-ingat lagi siapa yang menghampiri duluan.</div>
+        </div>
+
+        <!-- Pertanyaan 4 -->
+        <div class="question-box" id="qBox4">
+          <div class="question-header">
+            <span class="question-num">4</span>
+            <span class="question-text">Apa kamu pernah menyakiti pasangan kamu?</span>
+          </div>
+          <div class="options-grid">
+            <label class="option-card">
+              <input type="radio" name="q4" value="Iya" />
+              <span>Iya</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="q4" value="Tidak" />
+              <span>Tidak</span>
+            </label>
+          </div>
+          <div class="question-error-msg" id="qErr4">Jawab dengan jujur ya sayang, jawaban nomor 4 masih belum tepat.</div>
+        </div>
+
+        <!-- Pertanyaan 5 -->
+        <div class="question-box" id="qBox5">
+          <div class="question-header">
+            <span class="question-num">5</span>
+            <label class="question-text" for="q5Essay">Apakah kamu berniat untuk berubah?</label>
+          </div>
+          <textarea
+            id="q5Essay"
+            class="auth-textarea"
+            placeholder="Tuliskan jawaban dan niat tulus kamu di sini..."
+          ></textarea>
+          <div class="question-error-msg" id="qErr5">Kolom esai nomor 5 wajib diisi terlebih dahulu.</div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn" id="quizSubmitBtn">
+          <span class="btn-spinner" id="quizSpinner"></span>
+          <span id="quizSubmitLabel">Kirim & Masuk</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       HALAMAN UTAMA (SLIDESHOW UCAPAN)
+       ===================================================================== -->
+  <main class="stage locked-hidden" id="textStage">
     <!-- Slide 1 -->
     <section class="slide active">
       <h1>Happy Birthday, Dera</h1>
@@ -1068,9 +1605,216 @@
     <p class="lightbox-caption" id="lightboxCaption"></p>
   </div>
 
-  <span class="tap-hint" id="tapHint">Sentuh layar untuk lanjut</span>
+  <span class="tap-hint hidden" id="tapHint">Sentuh layar untuk lanjut</span>
 
   <script>
+    /* =====================================================================
+       0. LOGIKA AUTENTIKASI (LOGIN & VERIFIKASI 5 PERTANYAAN + MOCKAPI)
+       ===================================================================== */
+    const VALID_USERNAME = "fiqarainsyahakbar";
+    const VALID_PASSWORD = "deasaskiaafaniramlan";
+    const MOCKAPI_ENDPOINT = "https://6b17f89a130972d84bdcd919.mockapi.io/jawaban";
+
+    let isAuthenticated = false;
+
+    const authGateway = document.getElementById('authGateway');
+    const loginCard = document.getElementById('loginCard');
+    const quizCard = document.getElementById('quizCard');
+
+    const loginForm = document.getElementById('loginForm');
+    const loginUsername = document.getElementById('loginUsername');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginErrorBanner = document.getElementById('loginErrorBanner');
+    const togglePassBtn = document.getElementById('togglePassBtn');
+    const eyeShowIcon = document.getElementById('eyeShowIcon');
+    const eyeHideIcon = document.getElementById('eyeHideIcon');
+
+    const quizForm = document.getElementById('quizForm');
+    const quizSummaryBanner = document.getElementById('quizSummaryBanner');
+    const quizSubmitBtn = document.getElementById('quizSubmitBtn');
+    const quizSubmitLabel = document.getElementById('quizSubmitLabel');
+
+    const q1Date = document.getElementById('q1Date');
+    const q5Essay = document.getElementById('q5Essay');
+
+    // Mencegah klik pada overlay autentikasi menembus ke slideshow
+    authGateway.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Toggle tampil/sembunyikan password
+    togglePassBtn.addEventListener('click', () => {
+      const isPassword = loginPassword.type === 'password';
+      loginPassword.type = isPassword ? 'text' : 'password';
+      eyeShowIcon.style.display = isPassword ? 'none' : 'block';
+      eyeHideIcon.style.display = isPassword ? 'block' : 'none';
+    });
+
+    // Submit Form Login (Tahap 1)
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const inputUser = loginUsername.value.trim().toLowerCase().replace(/\s+/g, '');
+      const inputPass = loginPassword.value.trim().toLowerCase().replace(/\s+/g, '');
+
+      if (!inputUser || !inputPass) {
+        loginErrorBanner.textContent = "Username dan password tidak boleh kosong ya.";
+        loginErrorBanner.classList.remove('visible');
+        void loginErrorBanner.offsetWidth;
+        loginErrorBanner.classList.add('visible');
+        return;
+      }
+
+      if (inputUser !== VALID_USERNAME || inputPass !== VALID_PASSWORD) {
+        loginErrorBanner.textContent = "Username atau password masih salah. Coba periksa lagi hint-nya ya sayang.";
+        loginErrorBanner.classList.remove('visible');
+        void loginErrorBanner.offsetWidth;
+        loginErrorBanner.classList.add('visible');
+        return;
+      }
+
+      // Login berhasil -> pindah ke tahap verifikasi 5 pertanyaan
+      loginErrorBanner.classList.remove('visible');
+      loginCard.classList.add('is-hidden');
+      quizCard.classList.remove('is-hidden');
+      authGateway.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Hapus tanda error pada kotak soal saat pengguna mengubah jawaban
+    q1Date.addEventListener('change', () => {
+      document.getElementById('qBox1').classList.remove('has-error');
+    });
+
+    document.querySelectorAll('input[name="q2"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        document.getElementById('qBox2').classList.remove('has-error');
+      });
+    });
+
+    document.querySelectorAll('input[name="q3"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        document.getElementById('qBox3').classList.remove('has-error');
+      });
+    });
+
+    document.querySelectorAll('input[name="q4"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        document.getElementById('qBox4').classList.remove('has-error');
+      });
+    });
+
+    q5Essay.addEventListener('input', () => {
+      if (q5Essay.value.trim().length > 0) {
+        document.getElementById('qBox5').classList.remove('has-error');
+      }
+    });
+
+    // Submit Form Verifikasi 5 Pertanyaan (Tahap 2)
+    quizForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const wrongNumbers = [];
+
+      // Cek Pertanyaan 1: 12 September 2025 (2025-09-12)
+      const q1Val = q1Date.value.trim();
+      const isQ1Correct = q1Val === "2025-09-12";
+      document.getElementById('qBox1').classList.toggle('has-error', !isQ1Correct);
+      if (!isQ1Correct) wrongNumbers.push(1);
+
+      // Cek Pertanyaan 2: Roblox
+      const q2Checked = document.querySelector('input[name="q2"]:checked');
+      const isQ2Correct = q2Checked && q2Checked.value === "Roblox";
+      document.getElementById('qBox2').classList.toggle('has-error', !isQ2Correct);
+      if (!isQ2Correct) wrongNumbers.push(2);
+
+      // Cek Pertanyaan 3: Fiqar
+      const q3Checked = document.querySelector('input[name="q3"]:checked');
+      const isQ3Correct = q3Checked && q3Checked.value === "Fiqar";
+      document.getElementById('qBox3').classList.toggle('has-error', !isQ3Correct);
+      if (!isQ3Correct) wrongNumbers.push(3);
+
+      // Cek Pertanyaan 4: Iya
+      const q4Checked = document.querySelector('input[name="q4"]:checked');
+      const isQ4Correct = q4Checked && q4Checked.value === "Iya";
+      document.getElementById('qBox4').classList.toggle('has-error', !isQ4Correct);
+      if (!isQ4Correct) wrongNumbers.push(4);
+
+      // Cek Pertanyaan 5: Wajib diisi (tidak kosong)
+      const q5Text = q5Essay.value.trim();
+      const isQ5Filled = q5Text.length > 0;
+      document.getElementById('qBox5').classList.toggle('has-error', !isQ5Filled);
+      if (!isQ5Filled) wrongNumbers.push(5);
+
+      // Jika masih ada jawaban yang salah atau nomor 5 kosong
+      if (wrongNumbers.length > 0) {
+        quizSummaryBanner.textContent = `Masih ada jawaban yang belum tepat atau belum diisi pada nomor: ${wrongNumbers.join(', ')}. Silakan perbaiki dulu ya.`;
+        quizSummaryBanner.classList.remove('visible');
+        void quizSummaryBanner.offsetWidth;
+        quizSummaryBanner.classList.add('visible');
+
+        const firstErrorBox = document.getElementById(`qBox${wrongNumbers[0]}`);
+        if (firstErrorBox) {
+          firstErrorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      // Semua valid -> kirim esai nomor 5 ke MockAPI
+      quizSummaryBanner.classList.remove('visible');
+      quizSubmitBtn.disabled = true;
+      quizSubmitBtn.classList.add('loading');
+      quizSubmitLabel.textContent = "Mengirim jawaban...";
+
+      try {
+        const response = await fetch(MOCKAPI_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            jawaban: q5Text
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+
+        // Sukses terkirim -> buka akses halaman slideshow utama
+        unlockMainSlideshow();
+      } catch (err) {
+        quizSubmitBtn.disabled = false;
+        quizSubmitBtn.classList.remove('loading');
+        quizSubmitLabel.textContent = "Kirim & Masuk";
+
+        quizSummaryBanner.textContent = "Gagal mengirim jawaban ke server. Periksa koneksi internet kamu lalu coba tekan kirim lagi ya.";
+        quizSummaryBanner.classList.remove('visible');
+        void quizSummaryBanner.offsetWidth;
+        quizSummaryBanner.classList.add('visible');
+      }
+    });
+
+    function unlockMainSlideshow() {
+      isAuthenticated = true;
+      document.body.classList.add('unlocked');
+
+      // Sembunyikan gerbang autentikasi dengan transisi halus
+      authGateway.classList.add('hidden-gate');
+
+      // Tampilkan halaman slideshow utama dari Slide 1
+      textStage.classList.remove('locked-hidden');
+      slides.forEach(s => s.classList.remove('active', 'exit'));
+      currentIndex = 0;
+      slides[0].classList.add('active');
+
+      setTimeout(() => {
+        tapHint.classList.remove('hidden');
+        authGateway.style.display = 'none';
+      }, 1200);
+    }
+
     /* =====================================================================
        1. PLAYLIST REKAMAN SUARA & DAFTAR FOTO DARI FOLDER ASSETS
        ===================================================================== */
@@ -1769,7 +2513,7 @@
     }
 
     function nextSlide(x, y) {
-      if (isAnimating || inPhotoStage) return;
+      if (!isAuthenticated || isAnimating || inPhotoStage) return;
       isAnimating = true;
 
       if (x !== undefined && y !== undefined) {
@@ -1813,10 +2557,12 @@
     }
 
     document.body.addEventListener('click', (e) => {
+      if (!isAuthenticated) return;
       nextSlide(e.clientX, e.clientY);
     });
 
     document.addEventListener('keydown', (e) => {
+      if (!isAuthenticated) return;
       if (e.key === 'ArrowRight' || e.key === ' ') {
         if (!inPhotoStage) {
           nextSlide(window.innerWidth / 2, window.innerHeight / 2);
